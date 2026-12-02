@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_344268
-import Mathlib
 
 open OMA.S_mo_344268
 
@@ -7,16 +6,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_344268.main := by
   intro z₁ z₂ z hz1 hz2 _ _ _ hz
   set c := max (‖1 - z₁‖ / (1 - ‖z₁‖)) (‖1 - z₂‖ / (1 - ‖z₂‖))
   have hc0 : 0 ≤ c := le_max_of_le_left (div_nonneg (norm_nonneg _) (by linarith))
-  have N (a b : ℝ) (u v : ℂ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ‖a • u + b • v‖ ≤ a * ‖u‖ + b * ‖v‖ :=
-    (norm_add_le _ _).trans (by rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb])
   have hS : Convex ℝ {w : ℂ | ‖1 - w‖ + c * ‖w‖ ≤ c} := by
-    intro x hx y hy a b ha hb hab
-    have e : (1 : ℂ) - (a • x + b • y) = a • (1 - x) + b • (1 - y) := by
-      simp only [Complex.real_smul]
-      linear_combination (-1 : ℂ) * (by exact_mod_cast hab : (a : ℂ) + b = 1)
-    simp only [Set.mem_setOf_eq, e] at hx hy ⊢
-    nlinarith [N a b (1 - x) (1 - y) ha hb, mul_le_mul_of_nonneg_left (N a b x y ha hb) hc0,
-      mul_le_mul_of_nonneg_left hx ha, mul_le_mul_of_nonneg_left hy hb]
+    have convex := (convexOn_univ_dist (1 : ℂ)).add (ConvexOn.smul hc0 convexOn_univ_norm)
+    simpa only [Set.sep_univ, Pi.add_apply, smul_eq_mul, dist_eq_norm, norm_sub_rev] using
+      convex.convex_le c
   have k (w : ℂ) (hw : ‖w‖ < 1) (h : ‖1 - w‖ / (1 - ‖w‖) ≤ c) : ‖1 - w‖ + c * ‖w‖ ≤ c := by
     rw [div_le_iff₀ (by linarith)] at h
     nlinarith
