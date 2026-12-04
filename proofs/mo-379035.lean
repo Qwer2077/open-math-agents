@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_379035
-import Mathlib
+
 open OMA.S_mo_379035
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_379035.main) := by
   rintro ⟨e⟩
@@ -19,7 +19,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_379035.main) := by
     | false =>
       have h := hc (x,true) (0,true)
       simpa [mul, refl] using h
-  have h := vanish (e.symm LinearMap.id)
-  have z : (LinearMap.id : ℚ_[3] →ₗ[ℚ_[3]] ℚ_[3]) = 0 := by simpa using congrArg e h
-  have := LinearMap.congr_fun z 1
-  simpa using this
+  simpa using congrArg (fun c => (e c) 1) (vanish (e.symm LinearMap.id))
