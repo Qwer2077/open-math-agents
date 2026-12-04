@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_417267
-import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_mo_417267.main := by
   constructor
@@ -11,19 +10,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_417267.main := by
       intro h
       apply hn
       simpa [h] using hu
-    have hs : r u * r u = u * u := by
-      rw [← map_mul, hu, map_neg, r.commutes]
-    have hor : r u = u ∨ r u = -u := by
-      have h : (r u - u) * (r u + u) = 0 := by linear_combination hs
-      rcases mul_eq_zero.mp h with h | h
-      · exact Or.inl (sub_eq_zero.mp h)
-      · exact Or.inr (eq_neg_of_add_eq_zero_left h)
-    have hr : r u = -u := by
-      rcases hor with h | h
-      · have hp := pos u hnu
-        rw [h, hu, map_neg, Algebra.trace_algebraMap, nsmul_eq_mul] at hp
-        have : (0 : ℚ) ≤ (Module.finrank ℚ K : ℚ) * d := by positivity
-        linarith
-      · exact h
+    have signs : r u = u ∨ r u = -u :=
+      mul_self_eq_mul_self_iff.mp (by rw [← map_mul, hu, map_neg, r.commutes])
+    have hr : r u = -u := signs.resolve_left fun h => by
+      have hp := pos u hnu
+      rw [h, hu, map_neg, Algebra.trace_algebraMap, nsmul_eq_mul] at hp
+      have : (0 : ℚ) ≤ (Module.finrank ℚ K : ℚ) * d := by positivity
+      linarith
     rw [map_add, map_mul, r.commutes, r.commutes, hr]
     ring
