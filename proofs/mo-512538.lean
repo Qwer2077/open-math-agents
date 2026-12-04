@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_512538
-import Mathlib
 
 open OMA.S_mo_512538
 
@@ -9,15 +8,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_512538.main := by
     intro D hD
     obtain ⟨hd,t,v,he⟩ := hD
     have hv : v ≠ 0 := by
-      intro hz
-      subst v
-      have ht : t^2 = 4*(p : ℤ) := by linarith
-      rcases Int.even_or_odd t with ⟨k,rfl⟩ | ⟨k,rfl⟩
-      · have hk2 : k^2 = (p : ℤ) := by nlinarith
-        have hh : k.natAbs ^ 2 = p := by simpa using congrArg Int.natAbs hk2
-        exact (Nat.prime_iff_prime_int.mp hp).not_isSquare ⟨k, by nlinarith⟩
-      · have : 4 * (k*k + k - (p : ℤ)) = -1 := by nlinarith
-        omega
+      rintro rfl
+      have htwo : (2 : ℤ) ∣ t ^ 2 := ⟨2 * (p : ℤ), by nlinarith⟩
+      have heven : (2 : ℤ) ∣ t := (Nat.prime_iff_prime_int.mp Nat.prime_two).dvd_of_dvd_pow htwo
+      obtain ⟨k, rfl⟩ := heven
+      norm_num at he
+      exact (Nat.prime_iff_prime_int.mp hp).not_isSquare ⟨k, by nlinarith⟩
     have hsq : 1 ≤ v^2 := by
       have := sq_pos_of_ne_zero hv
       omega
